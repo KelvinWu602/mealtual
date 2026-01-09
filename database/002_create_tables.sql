@@ -25,7 +25,7 @@ CREATE TABLE app.order (
     donator_location_latitude float NOT NULL,  -- 緯度
     receiver_location_longitude float ,-- 經度
     receiver_location_latitude float, -- 緯度
-    receiver_last_update timestamp with time zone,
+    receiver_last_update timestamp with time zone
 );
 
 
