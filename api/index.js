@@ -4,6 +4,7 @@ const bcrypt = require('bcrypt');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const cors = require('cors');
 
 const app = express();
 const client = new Client({
@@ -13,6 +14,12 @@ const client = new Client({
     port: 5432,
     database: 'mealtual'
 })
+
+// Enable CORS for all routes
+app.use(cors({
+    origin: ['http://localhost:3001', 'http://localhost:3000'],
+    credentials: true
+}));
 
 app.use(express.json());
 

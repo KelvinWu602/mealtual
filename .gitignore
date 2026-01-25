@@ -1,1 +1,5 @@
 api/node_modules/*
+api/uploads/*
+app/node_modules/*
+app/client/build/*
+app/client/node_modules/*

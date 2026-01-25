@@ -6,7 +6,7 @@ CREATE TYPE app.user_role_type as ENUM('donator', 'receiver');
 CREATE TABLE app.user (
     id uuid primary key,
     username varchar(255) NOT NULL,
-    "password" varchar(25) NOT NULL,
+    "password" varchar(256) NOT NULL,
     "role" app.user_role_type NOT NULL
 );
 
