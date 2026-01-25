@@ -85,8 +85,8 @@ app.post('/auth/register', async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const db_res = await client.query(
-            'INSERT INTO app.user (username, password) VALUES ($1, $2)',
-            [username, hashedPassword]
+            'INSERT INTO app.user (username, password, role) VALUES ($1, $2, $3)',
+            [username, hashedPassword, req.body.role || 'receiver']
         );
 
         res.status(200).send();
@@ -266,18 +266,118 @@ app.post('/order', authenticateToken, async (req, res) => {
     }
 });
 
+app.post('/order/claim', authenticateToken, async (req, res) => {
+    try {
+        const { location } = req.body;
+        const userId = req.user.id;
+
+        // Validate location
+        if (!location || !Array.isArray(location) || location.length !== 2) {
+            return res.status(400).json({
+                error: 'Location must be an array [longitude, latitude]'
+            });
+        }
+
+        const [receiverLng, receiverLat] = location;
+
+        if (typeof receiverLng !== 'number' || typeof receiverLat !== 'number') {
+            return res.status(400).json({
+                error: 'Longitude and latitude must be numbers'
+            });
+        }
+
+        // Check if user already has an active order
+        const activeOrderCheck = await client.query(
+            `SELECT id FROM app.order
+             WHERE receiver_id = $1 AND status IN ('matching', 'pending')`,
+            [userId]
+        );
+
+        if (activeOrderCheck.rows.length > 0) {
+            return res.status(409).json({
+                error: 'You already have an active order',
+                order_id: activeOrderCheck.rows[0].id
+            });
+        }
+
+        // Find available orders with status='matching' and receiver_id IS NULL
+        const availableOrders = await client.query(
+            `SELECT id, donator_id, description, address,
+                    donator_location_longitude, donator_location_latitude,
+                    image_url, open_time
+             FROM app.order
+             WHERE status = 'matching' AND receiver_id IS NULL
+             ORDER BY open_time ASC`
+        );
+
+        if (availableOrders.rows.length === 0) {
+            return res.status(404).json({ error: 'No available orders at this moment' });
+        }
+
+        // Calculate distance for each order and find the closest one
+        let closestOrder = null;
+        let minDistance = Infinity;
+
+        for (const order of availableOrders.rows) {
+            const donatorLng = order.donator_location_longitude;
+            const donatorLat = order.donator_location_latitude;
+
+            // Calculate Euclidean distance (simple approximation)
+            const distance = Math.sqrt(
+                Math.pow(donatorLng - receiverLng, 2) +
+                Math.pow(donatorLat - receiverLat, 2)
+            );
+
+            if (distance < minDistance) {
+                minDistance = distance;
+                closestOrder = order;
+            }
+        }
+
+        // Claim the closest order
+        await client.query(
+            `UPDATE app.order
+             SET receiver_id = $1,
+                 status = 'pending',
+                 receiver_location_longitude = $2,
+                 receiver_location_latitude = $3,
+                 receiver_last_update = NOW()
+             WHERE id = $4`,
+            [userId, receiverLng, receiverLat, closestOrder.id]
+        );
+
+        // Return the matched order details
+        const matchedOrder = {
+            order_id: closestOrder.id,
+            donator_id: closestOrder.donator_id,
+            description: closestOrder.description,
+            address: closestOrder.address,
+            donator_location: [closestOrder.donator_location_longitude, closestOrder.donator_location_latitude],
+            image_url: closestOrder.image_url,
+            open_time: closestOrder.open_time,
+            status: 'pending'
+        };
+
+        return res.status(200).json(matchedOrder);
+
+    } catch (error) {
+        console.error('Claim order error:', error);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+
 app.get('/order/:id', authenticateToken, async (req, res) => {
     try {
         const orderId = req.params.id;
         const userId = req.user.id;
 
         const result = await client.query(
-            `SELECT id, donator_id, receiver_id, description, status, address, 
+            `SELECT id, donator_id, receiver_id, description, status, address,
                     donator_location_longitude, donator_location_latitude,
                     receiver_location_longitude, receiver_location_latitude,
                     receiver_last_update, open_time, image_url as url
-             FROM app.order WHERE id = $1 AND receiver_id = $2`,
-            [orderId, userId]
+             FROM app.order WHERE id = $1`,
+            [orderId]
         );
 
         if (result.rows.length === 0) {
@@ -286,16 +386,24 @@ app.get('/order/:id', authenticateToken, async (req, res) => {
 
         const order = result.rows[0];
 
+        // Verify user has access (either donator or receiver)
+        if (order.donator_id !== userId && order.receiver_id !== userId) {
+            return res.status(403).json({ error: 'Access denied' });
+        }
+
         const response = {
             id: order.id,
             donator_id: order.donator_id,
             receiver_id: order.receiver_id,
             description: order.description,
             status: order.status,
-            donator_location_longitude: order.donator_location_longitude,
-            donator_location_latitude: order.donator_location_latitude,
-            receiver_location_longitude: order.receiver_location_longitude,
-            receiver_location_latitude: order.receiver_location_latitude,
+            address: order.address,
+            donator_location: order.donator_location_longitude && order.donator_location_latitude
+                ? [order.donator_location_longitude, order.donator_location_latitude]
+                : null,
+            receiver_location: order.receiver_location_longitude && order.receiver_location_latitude
+                ? [order.receiver_location_longitude, order.receiver_location_latitude]
+                : null,
             receiver_last_update: order.receiver_last_update,
             open_time: order.open_time,
             url: order.url
