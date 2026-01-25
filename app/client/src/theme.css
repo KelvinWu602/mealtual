@@ -1,0 +1,204 @@
+/*
+ * Mealtual - Warm, Accessible, Compassionate Design System
+ * For elderly and vulnerable users
+ */
+
+:root {
+  /* === WARM COLOR PALETTE === */
+  /* Primary - Soft beige/tan (welcoming, warm navigation) */
+  --color-primary: #F4E1D2;
+  --color-primary-light: #F9EDE1;
+  --color-primary-dark: #E5D2C0;
+
+  /* Background - Soft peachy beige (comfortable, main background) */
+  --color-bg-main: #FDF8F4;
+  --color-bg-card: #FDF8F4;
+  --color-bg-subtle: #F9F3EF;
+
+  /* Accent/Buttons - Warm orange (encouraging, hopeful) */
+  --color-accent: #FFB074;
+  --color-accent-light: #FFC794;
+  --color-accent-hover: #FF9F5C;
+  --color-accent-dark: #E89B5E;
+
+  /* Success/Growth - Sage green (calm, positive) */
+  --color-success: #A8D5BA;
+  --color-success-bg: #E8F5ED;
+  --color-success-dark: #8FC4A5;
+
+  /* Info - Soft version of sage (trust, calm) */
+  --color-info: #B8DCC8;
+  --color-info-bg: #EBF7F0;
+
+  /* Warning/Alert - Lighter orange (gentle attention) */
+  --color-warning: #FFD4A8;
+  --color-warning-bg: #FFF4E6;
+
+  /* Text - Warm dark brown, high contrast */
+  --color-text-primary: #3C2F2F;
+  --color-text-secondary: #5A4A4A;
+  --color-text-light: #7A6A6A;
+  --color-text-white: #FFFFFF;
+
+  /* Borders & Shadows */
+  --color-border: #E5D5C9;
+  --color-border-light: #F0E6DC;
+  --shadow-warm: 0 4px 20px rgba(255, 176, 116, 0.15);
+  --shadow-gentle: 0 2px 12px rgba(60, 47, 47, 0.08);
+
+  /* === TYPOGRAPHY - LARGE & READABLE === */
+  /* Base: 18px minimum for elderly users */
+  --font-size-base: 1.125rem; /* 18px */
+  --font-size-body: 1.25rem; /* 20px */
+  --font-size-large: 1.375rem; /* 22px */
+  --font-size-xlarge: 1.5rem; /* 24px */
+
+  /* Headings - Large and clear */
+  --font-size-h1: 2.5rem; /* 40px */
+  --font-size-h2: 2rem; /* 32px */
+  --font-size-h3: 1.75rem; /* 28px */
+  --font-size-h4: 1.5rem; /* 24px */
+
+  /* Button text - Large and bold */
+  --font-size-button: 1.375rem; /* 22px */
+  --font-size-button-large: 1.75rem; /* 28px */
+
+  /* Line height for readability */
+  --line-height-tight: 1.4;
+  --line-height-normal: 1.6;
+  --line-height-relaxed: 1.8;
+
+  /* Font families */
+  --font-primary: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
+                   'Helvetica Neue', Arial, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+  --font-weight-heavy: 700;
+
+  /* === SPACING - GENEROUS === */
+  --space-xs: 0.5rem; /* 8px */
+  --space-sm: 1rem; /* 16px */
+  --space-md: 1.5rem; /* 24px */
+  --space-lg: 2rem; /* 32px */
+  --space-xl: 2.5rem; /* 40px */
+  --space-xxl: 3rem; /* 48px */
+  --space-xxxl: 4rem; /* 64px */
+
+  /* === TOUCH TARGETS - LARGE === */
+  --button-height-sm: 56px;
+  --button-height-md: 64px;
+  --button-height-lg: 72px;
+  --button-min-width: 160px;
+
+  /* === BORDER RADIUS - SOFT & FRIENDLY === */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-round: 50%;
+
+  /* === TRANSITIONS - GENTLE === */
+  --transition-quick: 0.2s ease;
+  --transition-normal: 0.3s ease;
+  --transition-slow: 0.5s ease;
+}
+
+/* === GLOBAL RESETS & BASE STYLES === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px; /* Base for rem calculations */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-primary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-weight: var(--font-weight-normal);
+}
+
+/* === TYPOGRAPHY STYLES === */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-md);
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+}
+
+h3 {
+  font-size: var(--font-size-h3);
+}
+
+h4 {
+  font-size: var(--font-size-h4);
+}
+
+p {
+  margin-bottom: var(--space-md);
+  line-height: var(--line-height-relaxed);
+}
+
+strong, b {
+  font-weight: var(--font-weight-bold);
+}
+
+/* === FOCUS STYLES - VERY VISIBLE === */
+*:focus {
+  outline: 4px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* === SELECTION === */
+::selection {
+  background-color: var(--color-accent-light);
+  color: var(--color-text-primary);
+}
+
+/* === ACCESSIBILITY === */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Skip to main content link */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--color-accent);
+  color: var(--color-text-primary);
+  padding: var(--space-md);
+  text-decoration: none;
+  font-weight: var(--font-weight-bold);
+  z-index: 9999;
+}
+
+.skip-link:focus {
+  top: 0;
+}

@@ -12,6 +12,26 @@ app.get('/api/config', (_req, res) => {
   });
 });
 
+app.get('/api/geodecode', async (req, res) => {
+  const { lng, lat } = req.query;
+
+  if (!lng || !lat) {
+    return res.status(400).json({ error: 'Missing longitude or latitude' });
+  }
+
+  try {
+    const decoded = await fetch(`https://geocode.maps.co/reverse?lat=${lat}&lon=${lng}&api_key=${process.env.GEODECODE_API_KEY}`);
+    const decodedJson = await decoded.json();
+
+    res.json({
+      address: decodedJson.display_name || '位置未知'
+    });
+  } catch (err) {
+    console.error('Geocode error:', err);
+    res.json({ error: 'failed to decode', address: '位置解碼失敗' });
+  }
+})
+
 // Serve static files from the React app
 app.use(express.static(path.join(__dirname, 'client/build')));
 

@@ -1,27 +1,35 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { login } from '../services/api';
+import { login, getUserInfo } from '../services/api';
 
 function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
 
     try {
-      const response = await login(username, password);
-      const { auth_header } = response.data;
+      // Step 1: Login and get auth token
+      const loginResponse = await login(username, password);
+      const { auth_header } = loginResponse.data;
 
-      // Store auth token
+      // Store only auth token
       localStorage.setItem('auth_token', auth_header);
-      localStorage.setItem('username', username);
 
-      // Redirect based on role (stored during registration, or ask backend)
-      const role = localStorage.getItem('user_role') || 'receiver';
+      // Step 2: Fetch user information from backend
+      const userInfoResponse = await getUserInfo();
+      const { username: fetchedUsername, role } = userInfoResponse.data;
+
+      // Store username for display purposes
+      localStorage.setItem('username', fetchedUsername);
+
+      // Step 3: Redirect based on role from backend
       if (role === 'receiver') {
         navigate('/receiver/home');
       } else {
@@ -29,6 +37,8 @@ function Login() {
       }
     } catch (err) {
       setError(err.response?.data?.error || '登入失敗，請檢查用戶名和密碼');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -66,8 +76,8 @@ function Login() {
           />
         </div>
 
-        <button type="submit" className="btn btn-primary">
-          登入
+        <button type="submit" className="btn btn-primary" disabled={loading}>
+          {loading ? '登入中...' : '登入'}
         </button>
 
         <button

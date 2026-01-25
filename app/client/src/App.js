@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { fetchConfig } from './config';
+import Navigation from './components/Navigation';
 import './App.css';
 
 // Auth pages
@@ -31,6 +32,7 @@ function App() {
   return (
     <Router>
       <div className="app-container">
+        <Navigation />
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/register" element={<Register />} />

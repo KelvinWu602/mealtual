@@ -1,37 +1,46 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { register } from '../services/api';
+import { register, login, getUserInfo } from '../services/api';
 
 function Register() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('receiver');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
 
     try {
+      // Step 1: Register new user
       await register(username, password, role);
 
-      // Store role for future reference
-      localStorage.setItem('user_role', role);
-
-      // Auto login after registration
-     const loginResponse = await require('../services/api').login(username, password);
+      // Step 2: Auto login after registration
+      const loginResponse = await login(username, password);
       const { auth_header } = loginResponse.data;
       localStorage.setItem('auth_token', auth_header);
-      localStorage.setItem('username', username);
 
-      if (role === 'receiver') {
+      // Step 3: Fetch user info from backend to get role
+      const userInfoResponse = await getUserInfo();
+      const { username: fetchedUsername, role: userRole } = userInfoResponse.data;
+
+      // Store only username for display
+      localStorage.setItem('username', fetchedUsername);
+
+      // Step 4: Redirect based on role from backend
+      if (userRole === 'receiver') {
         navigate('/receiver/home');
       } else {
         navigate('/donator/home');
       }
     } catch (err) {
       setError(err.response?.data?.error || '註冊失敗');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -94,8 +103,8 @@ function Register() {
           />
         </div>
 
-        <button type="submit" className="btn btn-primary">
-          註冊並登入
+        <button type="submit" className="btn btn-primary" disabled={loading}>
+          {loading ? '正在註冊中...' : '註冊並登入'}
         </button>
 
         <button

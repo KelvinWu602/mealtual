@@ -147,6 +147,31 @@ app.post('/auth/logout', authenticateToken, async (req, res) => {
     }
 });
 
+app.get('/user/me', authenticateToken, async (req, res) => {
+    try {
+        const userId = req.user.id;
+
+        const result = await client.query(
+            'SELECT id, username, role FROM app.user WHERE id = $1',
+            [userId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        const user = result.rows[0];
+        return res.status(200).json({
+            id: user.id,
+            username: user.username,
+            role: user.role
+        });
+    } catch (error) {
+        console.error('Get user error:', error);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+
 app.get('/courses', async (req, res) => {
     try {
         const result = await client.query(

@@ -27,6 +27,9 @@ export const login = (username, password) =>
 export const logout = () =>
   api.post('/auth/logout');
 
+export const getUserInfo = () =>
+  api.get('/user/me');
+
 // Course APIs
 export const getCourses = () =>
   api.get('/courses');
